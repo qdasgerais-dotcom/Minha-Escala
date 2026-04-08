@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gestor de Escala Pro 12x36</title>
+    <style>
+        :root {
+            /* Paleta de Cores Profissional (Tailwind-like) */
+            --bg-app: #f1f5f9; /* Slate 100 */
+            --bg-card: #ffffff;
+            --text-primary: #0f172a; /* Slate 900 */
+            --text-secondary: #475569; /* Slate 600 */
+            --text-muted: #94a3b8; /* Slate 400 */
+            
+            --color-work-bg: #e0f2fe; /* Sky 100 */
+            --color-work-text: #0369a1; /* Sky 700 */
+            
+            --color-holiday-bg: #fecaca; /* Red 200 */
+            --color-holiday-text: #b91c1c; /* Red 700 */
+            
+            --color-today-outline: #1e293b; /* Slate 800 */
+            
+            --color-accent: #334155; /* Slate 700 - Para botões secundários */
+            --color-accent-hover: #1e293b;
+
+            --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        body {
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container { width: 100%; max-width: 420px; }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            box-shadow: var(--shadow-card);
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0; /* Slate 200 */
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+        }
+
+        h2 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.025em; }
+        h3 { margin: 0; font-size: 1.1rem; font-weight: 600; color: var(--text-secondary); }
+        h4 { margin: 0 0 15px 0; font-size: 1rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
+
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1; /* Slate 300 */
+            border-radius: var(--radius-sm);
+            box-sizing: border-box;
+            font-size: 1rem;
+            color: var(--text-primary);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--color-work-text);
+            box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px 24px;
+            background-color: var(--color-accent);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover { background-color: var(--color-accent-hover); }
+        button:active { transform: translateY(1px); }
+
+        .calendar-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .nav-btn {
+            width: auto;
+            padding: 8px 16px;
+            background-color: #f1f5f9; /* Slate 100 */
+            color: var(--text-secondary);
+            border: 1px solid #e2e8f0;
+        }
+        .nav-btn:hover { background-color: #e2e8f0; color: var(--text-primary); }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            text-align: center;
+        }
+
+        .day-label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; padding-bottom: 10px; }
+
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            position: relative;
+        }
+
+        /* Destaques Profissionais */
+        .is-work { 
+            background-color: var(--color-work-bg); 
+            color: var(--color-work-text); 
+            font-weight: 700; 
+        }
+        
+        .is-holiday { 
+            color: var(--color-holiday-text); 
+            font-weight: 700; 
+        }
+        .is-holiday::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            width: 4px;
+            height: 4px;
+            background-color: var(--color-holiday-text);
+            border-radius: 50%;
+        }
+
+        .is-today { 
+            outline: 2px solid var(--color-today-outline); 
+            outline-offset: 2px;
+        }
+
+        .holiday-list { font-size: 0.9rem; color: var(--text-secondary); }
+        .holiday-item { 
+            padding: 12px 0; 
+            border-bottom: 1px solid #f1f5f9; 
+            display: flex; 
+            align-items: start;
+            gap: 12px;
+        }
+        .h-date { font-weight: 700; color: var(--color-holiday-text); min-width: 55px; margin-top: 1px;}
+        .h-name { flex: 1; line-height: 1.4; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h2 id="viewNome">Gestor de Escala Pro</h2>
+        </div>
+        
+        <div class="form-group">
+            <label for="inputNome">Identificação da Escala</label>
+            <input type="text" id="inputNome" placeholder="Ex: Hospital Central - Ala Sul">
+        </div>
+
+        <div class="form-group">
+            <label for="inputData">Data do Primeiro Dia de Trabalho (Início do Ciclo)</label>
+            <input type="date" id="inputData">
+        </div>
+
+        <button onclick="salvarConfig()">Atualizar Configuração</button>
+    </div>
+
+    <div class="card">
+        <div class="calendar-nav">
+            <button onclick="mudarMes(-1)" class="nav-btn"><</button>
+            <h3 id="mesAno"></h3>
+            <button onclick="mudarMes(1)" class="nav-btn">></button>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+    </div>
+
+    <div class="card">
+        <h4>Feriados Nacionais - <span id="labelMesFeriado"></span></h4>
+        <div id="listaFeriados" class="holiday-list"></div>
+    </div>
+</div>
+
+<script>
+    // Configurações Globais (Mantendo a lógica anterior)
+    let dataInicioEscala = localStorage.getItem('dataInicio') ? new Date(localStorage.getItem('dataInicio') + "T00:00:00") : null;
+    let nomeEscala = localStorage.getItem('nomeEscala') || "Gestor de Escala Pro";
+    let visualizacaoData = new Date();
+
+    // Banco de Feriados 2026 (Fixos e Móveis Calculados)
+    function getFeriados(ano) {
+        const feriados = {
+            "01-01": "Confraternização Universal",
+            "21-04": "Tiradentes",
+            "01-05": "Dia do Trabalho",
+            "07-09": "Independência do Brasil",
+            "12-10": "Nossa Sra. Aparecida",
+            "02-11": "Finados",
+            "15-11": "Proclamação da República",
+            "20-11": "Dia Nacional de Zumbi e da Consciência Negra",
+            "25-12": "Natal"
+        };
+
+        if(ano === 2026) {
+            feriados["17-02"] = "Carnaval";
+            feriados["03-04"] = "Sexta-feira Santa";
+            feriados["05-04"] = "Páscoa";
+            feriados["04-06"] = "Corpus Christi";
+        }
+        return feriados;
+    }
+
+    function salvarConfig() {
+        const nome = document.getElementById('inputNome').value || "Escala Pro";
+        const data = document.getElementById('inputData').value;
+        if(!data) return alert("Por favor, selecione a data de início do ciclo.");
+        
+        localStorage.setItem('nomeEscala', nome);
+        localStorage.setItem('dataInicio', data);
+        location.reload();
+    }
+
+    function mudarMes(delta) {
+        visualizacaoData.setMonth(visualizacaoData.getMonth() + delta);
+        render();
+    }
+
+    function render() {
+        const grid = document.getElementById('calendarGrid');
+        const lista = document.getElementById('listaFeriados');
+        const meses = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+        
+        document.getElementById('viewNome').innerText = nomeEscala;
+        document.getElementById('mesAno').innerText = `${meses[visualizacaoData.getMonth()]} ${visualizacaoData.getFullYear()}`;
+        document.getElementById('labelMesFeriado').innerText = meses[visualizacaoData.getMonth()];
+
+        grid.innerHTML = "";
+        lista.innerHTML = "";
+        
+        // Cabeçalho dias da semana
+        ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"].forEach(d => grid.innerHTML += `<div class="day-label">${d}</div>`);
+
+        const ano = visualizacaoData.getFullYear();
+        const mes = visualizacaoData.getMonth();
+        const feriadosSet = getFeriados(ano);
+        
+        const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
+        const totalDiasMes = new Date(ano, mes + 1, 0).getDate();
+
+        // Espaços vazios
+        for(let i=0; i<primeiroDiaSemana; i++) grid.innerHTML += `<div></div>`;
+
+        // Dias do mês
+        for(let d=1; d<=totalDiasMes; d++) {
+            const dataAtual = new Date(ano, mes, d, 0, 0, 0);
+            const keyFeriado = `${String(d).padStart(2,'0')}-${String(mes+1).padStart(2,'0')}`;
+            
+            let classes = ["day"];
+            
+            // Lógica 12x36
+            if(dataInicioEscala) {
+                const diffTime = dataAtual.getTime() - dataInicioEscala.getTime();
+                const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+                if(diffDays >= 0 && diffDays % 2 === 0) classes.push("is-work");
+            }
+
+            // Feriado
+            if(feriadosSet[keyFeriado]) {
+                classes.push("is-holiday");
+                lista.innerHTML += `<div class="holiday-item"><span class="h-date">${String(d).padStart(2,'0')}/${String(mes+1).padStart(2,'0')}</span> <span class="h-name">${feriadosSet[keyFeriado]}</span></div>`;
+            }
+
+            // Hoje
+            if(new Date().toDateString() === dataAtual.toDateString()) classes.push("is-today");
+
+            grid.innerHTML += `<div class="${classes.join(' ')}">${d}</div>`;
+        }
+
+        if(lista.innerHTML === "") lista.innerHTML = "<p style='color:var(--text-muted); text-align:center; padding: 20px 0;'>Nenhum feriado nacional neste mês.</p>";
+    }
+
+    // Init
+    document.getElementById('inputNome').value = nomeEscala !== "Gestor de Escala Pro" ? nomeEscala : "";
+    render();
+</script>
+
+</body>
+</html>
